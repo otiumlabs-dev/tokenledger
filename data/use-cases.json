@@ -1,0 +1,106 @@
+{
+  "useCases": [
+    {
+      "slug": "rag-chatbot",
+      "name": "RAG Knowledge Chatbot",
+      "title": "RAG Chatbot AI API Cost Calculator",
+      "description": "Estimate monthly LLM spend for retrieval-augmented generation with 6,000 input tokens of retrieved context, 450 output tokens, and 60% system-prompt caching.",
+      "inputTokens": 6000,
+      "outputTokens": 450,
+      "requestsPerDay": 2500,
+      "cacheHitRate": 60,
+      "useBatch": false,
+      "useOffPeak": false,
+      "tips": [
+        "Pin static system instructions and few-shot examples at the start of the prompt to maximize prompt cache hits.",
+        "Keep chunk retrieval tight (top 4-6 chunks) since input tokens dominate RAG spend.",
+        "Route simple greeting or clarification turns to nano/flash models before invoking flagship models."
+      ]
+    },
+    {
+      "slug": "coding-agent",
+      "name": "IDE Coding Agent",
+      "title": "AI Coding Agent Token & API Cost Calculator",
+      "description": "Model heavy repository-context coding sessions with 24,000 input tokens, 1,800 output tokens, and 75% prompt cache hits across iterative tool calls.",
+      "inputTokens": 24000,
+      "outputTokens": 1800,
+      "requestsPerDay": 600,
+      "cacheHitRate": 75,
+      "useBatch": false,
+      "useOffPeak": false,
+      "tips": [
+        "Coding agents repeat repo maps and system prompts on every turn—Prompt Caching cuts costs by 60–80%.",
+        "Watch out for models with >100K or >200K long-context price cliffs when pasting full monorepos.",
+        "Split planning (flagship/reasoning) from boilerplate edits (balanced/flash) to protect margins."
+      ]
+    },
+    {
+      "slug": "customer-support-bot",
+      "name": "Customer Support Automation",
+      "title": "AI Customer Support Bot API Cost Calculator",
+      "description": "Forecast production SaaS support costs at 3,500 input tokens, 350 output tokens, and 10,000 daily ticket turns with 70% cached policy prompts.",
+      "inputTokens": 3500,
+      "outputTokens": 350,
+      "requestsPerDay": 10000,
+      "cacheHitRate": 70,
+      "useBatch": false,
+      "useOffPeak": false,
+      "tips": [
+        "Cache your FAQ and refund policy block so 70%+ of every support turn bills at cached-input rates.",
+        "Compare budget tiers (GPT-5 Nano, Claude Haiku 5.5, Gemini 2.5 Flash) against balanced models before scaling.",
+        "Cap max_tokens on replies to avoid unexpected output token spikes."
+      ]
+    },
+    {
+      "slug": "document-summarization",
+      "name": "Long Document Summarization",
+      "title": "Long-Context PDF & Document Summarization API Calculator",
+      "description": "Calculate costs for summarizing 120,000-token contracts, transcripts, or research papers into structured 1,200-token briefs.",
+      "inputTokens": 120000,
+      "outputTokens": 1200,
+      "requestsPerDay": 150,
+      "cacheHitRate": 20,
+      "useBatch": true,
+      "useOffPeak": false,
+      "tips": [
+        "Check long-context thresholds: Claude Haiku 5.5 jumps 5x above 100K tokens, while Gemini 3.1 Pro doubles above 200K.",
+        "Asynchronous PDF ingestion qualifies for 50% Batch API discounts across OpenAI, Anthropic, and Google.",
+        "If users query the same PDF multiple times, cache the parsed document prefix to slash follow-up turns."
+      ]
+    },
+    {
+      "slug": "batch-classification",
+      "name": "Batch Data Classification",
+      "title": "Bulk LLM Classification & Extraction Cost Calculator",
+      "description": "Project spend for 100,000 daily ETL classification, moderation, or entity-extraction jobs using Batch API 50% discounts.",
+      "inputTokens": 900,
+      "outputTokens": 120,
+      "requestsPerDay": 100000,
+      "cacheHitRate": 50,
+      "useBatch": true,
+      "useOffPeak": true,
+      "tips": [
+        "Always enable Batch API for non-interactive ETL pipelines to immediately cut token spend by 50%.",
+        "Compact JSON schemas (short enum keys) trim output tokens where per-token prices are 4x–8x higher than input.",
+        "Nano and Flash models can process 100K daily records for under $15/month."
+      ]
+    },
+    {
+      "slug": "multi-agent-workflow",
+      "name": "Multi-Agent Orchestration",
+      "title": "Multi-Agent AI Workflow Cost & Margin Calculator",
+      "description": "Simulate multi-step agent loops averaging 16,000 input tokens and 2,500 output tokens per run across research, critique, and tool execution.",
+      "inputTokens": 16000,
+      "outputTokens": 2500,
+      "requestsPerDay": 400,
+      "cacheHitRate": 55,
+      "useBatch": false,
+      "useOffPeak": false,
+      "tips": [
+        "Output tokens dominate multi-agent workflows—compare output rates carefully ($0.40 vs $20.00 per 1M).",
+        "Set hard iteration budgets per agent run to prevent infinite tool-call loops from blowing up monthly spend.",
+        "Use a cheap verifier model to gate expensive flagship reasoning calls."
+      ]
+    }
+  ]
+}
