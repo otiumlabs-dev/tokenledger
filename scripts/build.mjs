@@ -6,7 +6,7 @@ import { calculateModelCost, compareModels, formatUSD } from '../src/calculator.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-const SITE_URL = (process.env.SITE_URL || 'https://tokenledger.pages.dev').replace(/\/+$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://tokenledger.otiumlabs-dev.workers.dev').replace(/\/+$/, '');
 
 const modelsData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/models.json'), 'utf8'));
 const useCasesData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/use-cases.json'), 'utf8'));
