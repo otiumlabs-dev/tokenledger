@@ -120,7 +120,7 @@ test('compareModels and rankModels return deterministic winner and ordering', ()
     requestsPerDay: 1000,
     cacheHitRate: 30
   });
-  assert.equal(ranked.length, 18);
+  assert.equal(ranked.length, 30);
   assert.equal(ranked[0].rank, 1);
   assert.ok(ranked[0].cost.monthly <= ranked[1].cost.monthly);
 });

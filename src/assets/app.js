@@ -66,6 +66,9 @@ async function init() {
   const estimatorTextEl = document.getElementById('tl-estimator-text');
   const estimatorCountEl = document.getElementById('tl-estimator-count');
   const shareBtn = document.getElementById('tl-share-btn');
+  const copyMdBtn = document.getElementById('tl-copy-md-btn');
+  const dlCsvBtn = document.getElementById('tl-dl-csv-btn');
+  const proDlCsvBtn = document.getElementById('pro-dl-csv-btn');
   const tableBodyEl = document.getElementById('tl-table-body');
   const statCheapestEl = document.getElementById('tl-stat-cheapest');
   const statCheapestSubEl = document.getElementById('tl-stat-cheapest-sub');
@@ -274,6 +277,78 @@ async function init() {
     }
     trackEvent('share_link_copy');
   });
+
+  function buildMarkdownTable() {
+    const top = rankModels(models, state, activeProvider).slice(0, 10);
+    const header = [
+      '| # | Model | Provider | Input / Cached (1M) | Output (1M) | Monthly (30d) | Yearly |',
+      '| --- | --- | --- | --- | --- | --- | --- |'
+    ];
+    const rows = top.map(
+      ({ rank, model, cost }) =>
+        `| ${rank} | ${model.name} | ${model.provider} | $${cost.inputRate} / $${cost.cachedInputRate} | $${cost.outputRate} | ${formatUSD(cost.monthly)} | ${formatUSD(cost.yearly)} |`
+    );
+    return [
+      `### LLM API Cost Comparison (${state.inputTokens.toLocaleString()} in / ${state.outputTokens.toLocaleString()} out, ${state.requestsPerDay.toLocaleString()} req/day, ${state.cacheHitRate}% cache)`,
+      '',
+      ...header,
+      ...rows,
+      '',
+      `*Source: [TokenLedger AI API Cost Calculator](${location.href})*`
+    ].join('\n');
+  }
+
+  function downloadCsvEstimate() {
+    const ranked = rankModels(models, state, activeProvider);
+    const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [
+      'Rank,Model,Provider,InputRateUSD_1M,CachedInputRateUSD_1M,OutputRateUSD_1M,PerRequestUSD,DailyUSD,MonthlyUSD,YearlyUSD,vsCheapestRatio'
+    ];
+    for (const { rank, model, cost, vsCheapestRatio } of ranked) {
+      lines.push(
+        [
+          rank,
+          csvEsc(model.name),
+          csvEsc(model.provider),
+          cost.inputRate,
+          cost.cachedInputRate,
+          cost.outputRate,
+          cost.perRequest.toFixed(6),
+          cost.daily.toFixed(4),
+          cost.monthly.toFixed(2),
+          cost.yearly.toFixed(2),
+          vsCheapestRatio.toFixed(2)
+        ].join(',')
+      );
+    }
+    const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tokenledger-estimate.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    trackEvent('csv_download', { provider: activeProvider, count: ranked.length });
+  }
+
+  copyMdBtn?.addEventListener('click', async () => {
+    const md = buildMarkdownTable();
+    try {
+      await navigator.clipboard.writeText(md);
+      copyMdBtn.textContent = 'Copied Table!';
+    } catch {
+      copyMdBtn.textContent = 'Copy Failed';
+    }
+    setTimeout(() => {
+      copyMdBtn.textContent = 'Copy Markdown Table';
+    }, 1800);
+    trackEvent('copy_md_table', { provider: activeProvider });
+  });
+
+  dlCsvBtn?.addEventListener('click', downloadCsvEstimate);
+  proDlCsvBtn?.addEventListener('click', downloadCsvEstimate);
 
   // Pro modal wiring
   const proModal = document.getElementById('pro-modal');

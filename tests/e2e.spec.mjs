@@ -55,7 +55,11 @@ test('Desktop: home page calculates costs, filters providers, opens Pro & PM mod
   await page.goto('/');
 
   await expect(page.locator('h1')).toContainText('AI API Cost');
-  await expect(page.locator('#tl-table-body tr')).toHaveCount(18);
+  await expect(page.locator('#tl-table-body tr')).toHaveCount(30);
+  await expect(page.locator('#tl-copy-md-btn')).toBeVisible();
+  await expect(page.locator('#tl-dl-csv-btn')).toBeVisible();
+  await expect(page.locator('a[href*="chatvault-site.pages.dev"]').first()).toBeVisible();
+  await expect(page.locator('a[href*="blurshield-site.pages.dev"]').first()).toBeVisible();
 
   const initialCheapest = await page.locator('#tl-stat-cheapest').textContent();
 
@@ -119,7 +123,7 @@ test('Programmatic SEO routes: model page, compare page, use-case page, and site
   const pricingRes = await request.get('/pricing.json');
   expect(pricingRes.status()).toBe(200);
   const pricingJson = await pricingRes.json();
-  expect(pricingJson.models.length).toBe(18);
+  expect(pricingJson.models.length).toBe(30);
 
   expect(errors).toEqual([]);
 });

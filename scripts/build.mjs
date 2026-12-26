@@ -92,6 +92,14 @@ function selectComparisonPairs(allModels) {
 }
 
 function renderCalculatorBlock(defaults, primaryModel, comparePair) {
+  const providers = [...new Set(models.map((m) => m.provider))];
+  const providerTabsHtml = [
+    '<button type="button" class="tab-btn active" data-provider="all">All</button>',
+    ...providers.map(
+      (p) => `<button type="button" class="tab-btn" data-provider="${esc(p)}">${esc(p)}</button>`
+    )
+  ].join('\n          ');
+
   const presetButtons = useCases
     .map(
       (uc) => `<button type="button" class="btn btn-sm preset-btn"
@@ -185,6 +193,8 @@ function renderCalculatorBlock(defaults, primaryModel, comparePair) {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" id="tl-toggle-estimator" class="btn btn-sm">Paste Prompt to Count Tokens</button>
+          <button type="button" id="tl-copy-md-btn" class="btn btn-sm">Copy Markdown Table</button>
+          <button type="button" id="tl-dl-csv-btn" class="btn btn-sm">Download CSV</button>
           <button type="button" id="tl-share-btn" class="btn btn-sm">Copy Share Link</button>
         </div>
       </div>
@@ -213,11 +223,7 @@ function renderCalculatorBlock(defaults, primaryModel, comparePair) {
       <div class="filter-tabs">
         <h2 style="margin:0;font-size:1.15rem;">Live Monthly Cost Comparison (${models.length} Models)</h2>
         <div class="tab-group" role="tablist" aria-label="Filter by provider">
-          <button type="button" class="tab-btn active" data-provider="all">All</button>
-          <button type="button" class="tab-btn" data-provider="OpenAI">OpenAI</button>
-          <button type="button" class="tab-btn" data-provider="Anthropic">Anthropic</button>
-          <button type="button" class="tab-btn" data-provider="Google">Google</button>
-          <button type="button" class="tab-btn" data-provider="DeepSeek">DeepSeek</button>
+          ${providerTabsHtml}
         </div>
       </div>
       <div class="table-wrap">
@@ -236,6 +242,23 @@ function renderCalculatorBlock(defaults, primaryModel, comparePair) {
           </thead>
           <tbody id="tl-table-body"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="card" aria-label="More Zero-Server Tools by Otium Labs">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.1rem;">More Zero-Server Tools by Otium Labs</h2>
+        <span class="pill">100% Local · Chrome &amp; Firefox</span>
+      </div>
+      <div class="vs-grid" style="margin-bottom:0;">
+        <a class="link-card" href="https://chatvault-site.pages.dev/?utm_source=tokenledger&amp;utm_medium=inline" target="_blank" rel="noopener noreferrer">
+          <div class="link-card-title">ChatVault — AI Chat to Markdown &amp; Obsidian <span class="badge badge-cheapest">Extension</span></div>
+          <div class="link-card-sub">Export ChatGPT, Claude, and Gemini threads to clean Markdown, Obsidian YAML (direct app send), code blocks, or JSON locally.</div>
+        </a>
+        <a class="link-card" href="https://blurshield-site.pages.dev/?utm_source=tokenledger&amp;utm_medium=inline" target="_blank" rel="noopener noreferrer">
+          <div class="link-card-title">BlurShield — Auto-Blur Keys &amp; Revenue on Screen Shares <span class="badge badge-provider">Extension</span></div>
+          <div class="link-card-sub">One-click local blur for API keys, client emails, balances, and card numbers before Zoom, Meet, Loom, or screenshots.</div>
+        </a>
       </div>
     </section>
   `;
@@ -306,18 +329,30 @@ function renderLayout({ title, description, canonicalPath, jsonLd, pageContext, 
   <div id="pro-modal" class="modal-backdrop" hidden>
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title">
       <div class="modal-header">
-        <h2 id="pro-modal-title">TokenLedger Pro (Early Access)</h2>
+        <h2 id="pro-modal-title">Export Budget &amp; AI Developer Suite</h2>
         <button id="pro-modal-close" type="button" class="btn btn-sm">Close</button>
       </div>
       <p style="color:var(--muted);margin-top:0;">
-        Selected feature: <strong id="pro-feature-name" style="color:var(--text);">CSV Budget Export</strong>
+        Selected action: <strong id="pro-feature-name" style="color:var(--text);">CSV Budget Export</strong>
       </p>
-      <p style="font-size:0.92rem;color:var(--muted);">
-        We are rolling out one-click CSV/Excel CFO exports, multi-step agent pipeline chaining, and Slack/email price-drop alerts for engineering teams.
-      </p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
-        <a class="btn btn-primary" href="mailto:otiumlabs.dev@gmail.com?subject=TokenLedger%20Pro%20Early%20Access">Join Early Access Waitlist</a>
-        <a class="btn" href="/pricing.json">Download Free pricing.json</a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+        <button id="pro-dl-csv-btn" type="button" class="btn btn-primary">Download CSV Budget Now (Free)</button>
+        <a class="btn" href="/pricing.json">Download pricing.json</a>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;">
+        <div style="font-size:0.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:10px;">
+          Built by Otium Labs — Zero-Server Companion Extensions
+        </div>
+        <div style="display:grid;gap:10px;">
+          <a class="link-card" href="https://chatvault-site.pages.dev/?utm_source=tokenledger&amp;utm_medium=modal" target="_blank" rel="noopener noreferrer">
+            <div class="link-card-title">ChatVault Pro — Obsidian &amp; Markdown Exporter</div>
+            <div class="link-card-sub">Save ChatGPT, Claude &amp; Gemini threads directly to Obsidian YAML, code blocks, or JSON. Free trial + one-time lifetime option.</div>
+          </a>
+          <a class="link-card" href="https://blurshield-site.pages.dev/?utm_source=tokenledger&amp;utm_medium=modal" target="_blank" rel="noopener noreferrer">
+            <div class="link-card-title">BlurShield Pro — Screen-Share Privacy Guard</div>
+            <div class="link-card-sub">Auto-blur API keys, emails, and revenue figures locally before Loom, Zoom, or screenshots. Free trial + one-time lifetime option.</div>
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -396,9 +431,9 @@ function build() {
     .join('\n');
 
   const homeHtml = renderLayout({
-    title: 'TokenLedger — AI API Cost & Token Pricing Calculator (OpenAI, Claude, Gemini, DeepSeek)',
+    title: 'TokenLedger — AI API Cost & Token Pricing Calculator (30+ Models: OpenAI, Claude, Gemini, DeepSeek, Grok, Llama)',
     description:
-      'Compare real-time AI API costs across 18 frontier and budget models including GPT-5, Claude Sonnet 5.5, Gemini 3.1 Pro, and DeepSeek V4 with prompt caching & Batch API discounts.',
+      `Compare real-time AI API costs across ${models.length} frontier and budget models including GPT-5, Claude Sonnet 5.5, Gemini 3.1 Pro, DeepSeek V4, Grok 4, Mistral, Llama 4, and Qwen3 with prompt caching & Batch API discounts.`,
     canonicalPath: '/',
     jsonLd: {
       '@context': 'https://schema.org',
@@ -414,7 +449,7 @@ function build() {
       <section class="hero">
         <h1>AI API Cost &amp; Token Pricing Calculator</h1>
         <p class="hero-sub">
-          Simulate monthly LLM spend across ${models.length} OpenAI, Anthropic, Google Gemini, and DeepSeek models—complete with Prompt Caching, Batch API 50% discounts, and long-context pricing cliffs.
+          Simulate monthly LLM spend across ${models.length} OpenAI, Anthropic, Google Gemini, DeepSeek, xAI Grok, Mistral, Meta Llama, and Qwen models—complete with Prompt Caching, Batch API 50% discounts, and long-context pricing cliffs.
         </p>
         <div class="meta-pills">
           <span class="pill pill-accent">${models.length} Models Verified ${esc(modelsData.updatedAt)}</span>
@@ -464,7 +499,7 @@ function build() {
 
     const html = renderLayout({
       title: `${model.name} API Pricing Calculator (${model.provider}) — TokenLedger`,
-      description: `Calculate ${model.name} API costs ($${model.input}/1M input, $${model.cachedInput}/1M cached, $${model.output}/1M output). Compare against 17 competing LLMs.`,
+      description: `Calculate ${model.name} API costs ($${model.input}/1M input, $${model.cachedInput}/1M cached, $${model.output}/1M output). Compare against ${models.length - 1} competing LLMs.`,
       canonicalPath: rel,
       breadcrumbsHtml: `<a href="/">Home</a> / <a href="/models/${esc(model.slug)}/">${esc(model.name)}</a>`,
       jsonLd: [
